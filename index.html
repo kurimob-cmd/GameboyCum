@@ -260,7 +260,8 @@ function decodeShare(s){
   for(let i=0;i<W*H;i++)shades[i]=(packed[i>>2]>>((i&3)*2))&3;
   mode='still';stampsPlaced=[];draw();msg('Shared photo loaded. SHOOT for your own!');
 }
-function shareURL(){return location.origin+location.pathname+'#'+encodeShare()}
+const SHARE_BASE=/(^|\.)itch\.(io|zone)$/.test(location.hostname)?"https://kurimob-cmd.github.io/GameboyCum/":location.origin+location.pathname;/* itch iframe: share links point to GitHub Pages */
+function shareURL(){return SHARE_BASE+'#'+encodeShare()}
 $('copyLink').onclick=async()=>{
   const url=shareURL();
   try{await navigator.clipboard.writeText(url);msg('Link copied! ('+url.length+' chars)')}
