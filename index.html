@@ -47,29 +47,44 @@ select{background:#3a3a4e;color:#fff;border:1px solid #55556e;border-radius:8px;
 .stamps canvas{image-rendering:pixelated}
 .note{font-size:10px;color:#8a8aa5;text-align:center;margin-top:12px;line-height:1.6}
 #msg{text-align:center;font-size:12px;color:#9bbc0f;min-height:16px;margin-top:8px}
+.dpad{width:136px;height:136px}
+.dpad button{width:44px;height:44px;color:#b9b9d0}
+.dpad .up{left:46px}.dpad .down{left:46px}.dpad .left{top:46px}.dpad .right{top:46px}.dpad .mid{left:46px;top:46px}
+.btns button,.btns label.file{min-height:44px;display:flex;align-items:center;justify-content:center}
+select{min-height:44px}
+.row label{font-size:12px}
+.row input[type=range]{min-height:44px}
+.row .val{font-size:12px}
+.stamps button{min-height:44px}
+.note{font-size:12px;color:#a8a8c4}
+.brand small{font-size:11px;color:#44445e}
+.abWrap{font-size:11px;color:#44445e}
+.bezel:before{font-size:10px;letter-spacing:1.5px;color:#b9b9d0}
+:focus-visible{outline:3px solid #9bbc0f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="gb">
   <div class="bezel"><div class="led"></div>
-    <div class="screenWrap"><canvas id="view" width="128" height="112"></canvas></div>
+    <div class="screenWrap"><canvas id="view" width="128" height="112" role="img" aria-label="Camera preview with 4-shade dithering"></canvas></div>
   </div>
   <div class="brand">GAME BOY CAMERA<small>4-SHADE DITHER CAM</small></div>
   <div class="controls">
     <div class="dpad">
       <button class="up" id="dUp" aria-label="contrast up">▲</button>
       <button class="left" id="dLeft" aria-label="palette prev">◀</button>
-      <button class="mid"></button>
+      <button class="mid" tabindex="-1" aria-hidden="true"></button>
       <button class="right" id="dRight" aria-label="palette next">▶</button>
       <button class="down" id="dDown" aria-label="contrast down">▼</button>
     </div>
-    <div class="abWrap"><div class="ab"><button id="btnB">B</button><button id="btnA">A</button></div>B&nbsp;&nbsp;&nbsp;&nbsp;A</div>
+    <div class="abWrap"><div class="ab"><button id="btnB" aria-label="B button: back / undo stamp">B</button><button id="btnA" aria-label="A button: shoot">A</button></div>B&nbsp;&nbsp;&nbsp;&nbsp;A</div>
   </div>
   <div class="panel">
-    <div class="row"><label>PALETTE</label><select id="palette"></select></div>
-    <div class="row"><label>CONTRAST</label><input type="range" id="contrast" min="-100" max="100" value="20"><span class="val" id="contrastV"></span></div>
-    <div class="row"><label>BRIGHTNESS</label><input type="range" id="bright" min="-100" max="100" value="0"><span class="val" id="brightV"></span></div>
-    <div class="row"><label>DITHER</label><input type="range" id="dither" min="0" max="100" value="100"><span class="val" id="ditherV"></span></div>
+    <div class="row"><label for="palette">PALETTE</label><select id="palette"></select></div>
+    <div class="row"><label for="contrast">CONTRAST</label><input type="range" id="contrast" min="-100" max="100" value="20"><span class="val" id="contrastV"></span></div>
+    <div class="row"><label for="bright">BRIGHTNESS</label><input type="range" id="bright" min="-100" max="100" value="0"><span class="val" id="brightV"></span></div>
+    <div class="row"><label for="dither">DITHER</label><input type="range" id="dither" min="0" max="100" value="100"><span class="val" id="ditherV"></span></div>
     <div class="stamps" id="stamps"></div>
     <div class="btns">
       <button id="shoot" class="primary">● SHOOT</button>
@@ -85,7 +100,7 @@ select{background:#3a3a4e;color:#fff;border:1px solid #55556e;border-radius:8px;
       <button id="shareX" class="primary">SHARE ON X</button>
       <button id="copyLink">COPY LINK</button>
     </div>
-    <div id="msg"></div>
+    <div id="msg" aria-live="polite"></div>
     <div class="note">128×112 · 4 shades · Bayer dithering<br>100% Private / Client-side only. Nothing is uploaded.<br>Keys: Arrows = palette/contrast · Z = shoot · X = back</div>
   </div>
 </div>
@@ -186,13 +201,13 @@ const STAMPS={
 let stampKind=null;
 const stampsEl=$('stamps');
 for(const kind of Object.keys(STAMPS)){
-  const btn=document.createElement('button');btn.dataset.kind=kind;
+  const btn=document.createElement('button');btn.dataset.kind=kind;btn.setAttribute('aria-label','Stamp: '+kind);btn.setAttribute('aria-pressed','false');
   const c=document.createElement('canvas');c.width=36;c.height=32;
   const cx=c.getContext('2d');cx.fillStyle='#9bbc0f';
   STAMPS[kind].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='X')cx.fillRect(x*4,y*4,4,4)}));
   btn.appendChild(c);
   btn.onclick=()=>{stampKind=stampKind===kind?null:kind;
-    [...stampsEl.children].forEach(b=>b.classList.toggle('on',b.dataset.kind===stampKind));
+    [...stampsEl.children].forEach(b=>{b.classList.toggle('on',b.dataset.kind===stampKind);b.setAttribute('aria-pressed',b.dataset.kind===stampKind)});
     msg(stampKind?'Tap the photo to place the stamp':'')};
   stampsEl.appendChild(btn);
 }
